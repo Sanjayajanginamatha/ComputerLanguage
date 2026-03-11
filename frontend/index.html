@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Computer Language</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #f5f7fa;
+    color: #1a1a2e;
+    min-height: 100vh;
+  }
+
+  header {
+    background: #ffffff;
+    border-bottom: 2px solid #e8ecf0;
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .header-icon {
+    width: 44px; height: 44px;
+    background: #1a1a2e;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    color: #fff;
+    font-size: .75rem;
+    font-weight: 500;
+  }
+  header h1 { font-size: 1.4rem; font-weight: 600; color: #1a1a2e; }
+  header p  { font-size: .82rem; color: #7a8694; margin-top: .15rem; }
+
+  nav {
+    background: #ffffff;
+    border-bottom: 1px solid #e8ecf0;
+    padding: 0 2rem;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: #7a8694;
+    font-family: 'Inter', sans-serif;
+    font-size: .88rem;
+    font-weight: 500;
+    padding: 1rem 1.4rem;
+    cursor: pointer;
+    transition: all .2s;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: #1a1a2e; }
+  .tab-btn.active { color: #1a1a2e; border-bottom-color: #1a1a2e; }
+
+  main {
+    max-width: 860px;
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+
+  .card {
+    background: #ffffff;
+    border: 1px solid #e8ecf0;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 1rem 1.4rem;
+    border-bottom: 1px solid #e8ecf0;
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #7a8694;
+  }
+  .card-body { padding: 1.4rem; }
+
+  label {
+    display: block;
+    font-size: .82rem;
+    font-weight: 500;
+    color: #4a5568;
+    margin-bottom: .5rem;
+  }
+  input[type="number"], input[type="text"], textarea {
+    width: 100%;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 8px;
+    padding: .7rem 1rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .95rem;
+    color: #1a1a2e;
+    outline: none;
+    transition: border-color .2s;
+    background: #fafbfc;
+  }
+  input:focus, textarea:focus { border-color: #1a1a2e; background: #fff; }
+  textarea { resize: vertical; min-height: 90px; }
+
+  .convert-btn {
+    margin-top: 1rem;
+    width: 100%;
+    padding: .75rem;
+    background: #1a1a2e;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: .9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .convert-btn:hover { background: #2d2d4e; }
+
+  /* Output box */
+  .output-box {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 1.2rem;
+    margin-top: 1rem;
+    display: none;
+  }
+  .output-box.show { display: block; }
+
+  .output-row {
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+  }
+  .output-line {
+    display: flex;
+    gap: .8rem;
+    align-items: flex-start;
+    font-size: .9rem;
+  }
+  .output-label {
+    font-weight: 600;
+    color: #4a5568;
+    min-width: 200px;
+    flex-shrink: 0;
+  }
+  .output-value {
+    font-family: 'JetBrains Mono', monospace;
+    color: #1a1a2e;
+    word-break: break-all;
+    line-height: 1.7;
+  }
+  .divider {
+    border: none;
+    border-top: 1px solid #e2e8f0;
+    margin: .8rem 0;
+  }
+
+  /* text char table */
+  .char-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .82rem;
+    margin-top: .8rem;
+  }
+  .char-table th {
+    text-align: left;
+    padding: .5rem .8rem;
+    background: #f1f5f9;
+    color: #4a5568;
+    font-size: .72rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .char-table td {
+    padding: .45rem .8rem;
+    border-bottom: 1px solid #f1f5f9;
+    color: #1a1a2e;
+  }
+  .char-table tr:last-child td { border-bottom: none; }
+
+  /* byte table */
+  .byte-wrap { overflow-x: auto; max-height: 280px; overflow-y: auto; margin-top: .8rem; }
+  .byte-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .82rem;
+  }
+  .byte-table th {
+    text-align: left;
+    padding: .5rem .8rem;
+    background: #f1f5f9;
+    color: #4a5568;
+    font-size: .72rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    border-bottom: 1px solid #e2e8f0;
+    position: sticky; top: 0;
+  }
+  .byte-table td { padding: .4rem .8rem; border-bottom: 1px solid #f8fafc; }
+
+  /* file upload */
+  .file-drop {
+    border: 2px dashed #e2e8f0;
+    border-radius: 8px;
+    padding: 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .2s;
+  }
+  .file-drop:hover { border-color: #1a1a2e; }
+  .file-drop input { display: none; }
+  .file-drop .drop-icon { font-size: 2rem; margin-bottom: .5rem; }
+  .file-drop p { font-size: .85rem; color: #7a8694; }
+  .file-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .8rem;
+    color: #1a1a2e;
+    margin-top: .5rem;
+    font-weight: 500;
+  }
+
+  .stats-row {
+    display: flex; gap: .8rem; flex-wrap: wrap; margin-bottom: .8rem;
+  }
+  .stat-chip {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: .35rem .8rem;
+    font-size: .8rem;
+    color: #4a5568;
+  }
+  .stat-chip strong { color: #1a1a2e; }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .error-msg {
+    background: #fff5f5;
+    border: 1px solid #fed7d7;
+    color: #c53030;
+    padding: .7rem 1rem;
+    border-radius: 8px;
+    font-size: .85rem;
+    margin-top: .8rem;
+  }
+
+  @media (max-width: 600px) {
+    .output-label { min-width: 140px; font-size: .8rem; }
+    .output-value { font-size: .82rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-icon">01</div>
+  <div>
+    <h1>Computer Language</h1>
+    <p>See how your computer understands everything</p>
+  </div>
+</header>
+
+<nav>
+  <button class="tab-btn active" data-tab="number">Number</button>
+  <button class="tab-btn" data-tab="text">Text</button>
+  <button class="tab-btn" data-tab="audio">Audio</button>
+  <button class="tab-btn" data-tab="video">Video</button>
+</nav>
+
+<main>
+
+  <!-- NUMBER -->
+  <div class="tab-content active" id="tab-number">
+    <div class="card">
+      <div class="card-header">Number → Binary</div>
+      <div class="card-body">
+        <label>Enter a number</label>
+        <input type="number" id="num-input" placeholder="e.g. 65"/>
+        <button class="convert-btn" onclick="convertNumber()">Convert</button>
+        <div class="output-box" id="num-output">
+          <div class="output-row">
+            <div class="output-line">
+              <span class="output-label">Given Number :</span>
+              <span class="output-value" id="num-given"></span>
+            </div>
+            <hr class="divider"/>
+            <div class="output-line">
+              <span class="output-label">Computer Understands :</span>
+              <span class="output-value" id="num-binary"></span>
+            </div>
+          </div>
+        </div>
+        <div id="num-error"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEXT -->
+  <div class="tab-content" id="tab-text">
+    <div class="card">
+      <div class="card-header">Text → Binary (ASCII)</div>
+      <div class="card-body">
+        <label>Enter any text</label>
+        <textarea id="text-input" placeholder="e.g. Hello"></textarea>
+        <button class="convert-btn" onclick="convertText()">Convert</button>
+        <div class="output-box" id="text-output">
+          <div class="output-row">
+            <div class="output-line">
+              <span class="output-label">Given Text :</span>
+              <span class="output-value" id="text-given"></span>
+            </div>
+            <hr class="divider"/>
+            <div class="output-line">
+              <span class="output-label">Computer Understands :</span>
+              <span class="output-value" id="text-binary"></span>
+            </div>
+          </div>
+          <table class="char-table" id="text-table">
+            <thead>
+              <tr>
+                <th>Character</th>
+                <th>ASCII Value</th>
+                <th>Binary</th>
+              </tr>
+            </thead>
+            <tbody id="text-tbody"></tbody>
+          </table>
+        </div>
+        <div id="text-error"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUDIO -->
+  <div class="tab-content" id="tab-audio">
+    <div class="card">
+      <div class="card-header">Audio File → Binary</div>
+      <div class="card-body">
+        <div class="file-drop" onclick="document.getElementById('audio-file').click()">
+          <input type="file" id="audio-file" accept="audio/*" onchange="onAudioFile(event)"/>
+          <div class="drop-icon">🎵</div>
+          <p>Click to upload audio file</p>
+          <p style="font-size:.75rem; margin-top:.3rem;">.mp3 · .wav · .ogg · .aac</p>
+          <div class="file-name" id="audio-filename"></div>
+        </div>
+        <button class="convert-btn" onclick="convertAudio()">Convert</button>
+        <div class="output-box" id="audio-output">
+          <div class="output-row">
+            <div class="output-line">
+              <span class="output-label">Given File :</span>
+              <span class="output-value" id="audio-given"></span>
+            </div>
+            <hr class="divider"/>
+            <div class="output-line">
+              <span class="output-label">Total Bytes :</span>
+              <span class="output-value" id="audio-bytes"></span>
+            </div>
+            <div class="output-line">
+              <span class="output-label">Total Bits :</span>
+              <span class="output-value" id="audio-bits"></span>
+            </div>
+            <hr class="divider"/>
+            <div class="output-line">
+              <span class="output-label">Computer Understands :</span>
+              <span class="output-value" style="font-size:.8rem; color:#7a8694;">(First 32 bytes shown below)</span>
+            </div>
+          </div>
+          <div class="byte-wrap">
+            <table class="byte-table">
+              <thead><tr><th>Byte #</th><th>Binary</th><th>Decimal</th></tr></thead>
+              <tbody id="audio-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="audio-error"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIDEO -->
+  <div class="tab-content" id="tab-video">
+    <div class="card">
+      <div class="card-header">Video File → Binary</div>
+      <div class="card-body">
+        <div class="file-drop" onclick="document.getElementById('video-file').click()">
+          <input type="file" id="video-file" accept="video/*" onchange="onVideoFile(event)"/>
+          <div class="drop-icon">🎬</div>
+          <p>Click to upload video file</p>
+          <p style="font-size:.75rem; margin-top:.3rem;">.mp4 · .webm · .avi · .mov</p>
+          <div class="file-name" id="video-filename"></div>
+        </div>
+        <button class="convert-btn" onclick="convertVideo()">Convert</button>
+        <div class="output-box" id="video-output">
+          <div class="output-row">
+            <div class="output-line">
+              <span class="output-label">Given File :</span>
+              <span class="output-value" id="video-given"></span>
+            </div>
+            <hr class="divider"/>
+            <div class="output-line">
+              <span class="output-label">Total Bytes :</span>
+              <span class="output-value" id="video-bytes"></span>
+            </div>
+            <div class="output-line">
+              <span class="output-label">Total Bits :</span>
+              <span class="output-value" id="video-bits"></span>
+            </div>
+            <hr class="divider"/>
+            <div class="output-line">
+              <span class="output-label">Computer Understands :</span>
+              <span class="output-value" style="font-size:.8rem; color:#7a8694;">(First 32 bytes shown below)</span>
+            </div>
+          </div>
+          <div class="byte-wrap">
+            <table class="byte-table">
+              <thead><tr><th>Byte #</th><th>Binary</th><th>Decimal</th></tr></thead>
+              <tbody id="video-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="video-error"></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const API = 'http://localhost:8080';
+
+// Tab switching
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// Number
+async function convertNumber() {
+  const val = document.getElementById('num-input').value.trim();
+  if (!val) return;
+  document.getElementById('num-error').innerHTML = '';
+  try {
+    const res = await fetch(`${API}/convert/number`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({value: val})
+    });
+    const data = await res.json();
+    if (data.success === 'false') throw new Error(data.error);
+    document.getElementById('num-given').textContent   = data.given;
+    document.getElementById('num-binary').textContent  = data.binary;
+    document.getElementById('num-output').classList.add('show');
+  } catch(e) {
+    document.getElementById('num-error').innerHTML = `<div class="error-msg">${e.message}</div>`;
+  }
+}
+
+// Text
+async function convertText() {
+  const val = document.getElementById('text-input').value;
+  if (!val) return;
+  document.getElementById('text-error').innerHTML = '';
+  try {
+    const res = await fetch(`${API}/convert/text`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({value: val})
+    });
+    const data = await res.json();
+    document.getElementById('text-given').textContent  = data.given;
+    document.getElementById('text-binary').textContent = data.fullBinary;
+    const rows = data.characters.map(c => `
+      <tr>
+        <td>${c.char === ' ' ? '␣' : c.char}</td>
+        <td>${c.ascii}</td>
+        <td>${c.binary}</td>
+      </tr>`).join('');
+    document.getElementById('text-tbody').innerHTML = rows;
+    document.getElementById('text-output').classList.add('show');
+  } catch(e) {
+    document.getElementById('text-error').innerHTML = `<div class="error-msg">${e.message}</div>`;
+  }
+}
+
+// Audio / Video shared
+function renderMedia(data, prefix) {
+  document.getElementById(`${prefix}-given`).textContent = data.filename;
+  document.getElementById(`${prefix}-bytes`).textContent = data.totalBytes.toLocaleString() + ' bytes';
+  document.getElementById(`${prefix}-bits`).textContent  = data.totalBits.toLocaleString() + ' bits';
+  const rows = data.sample.map(b => `
+    <tr>
+      <td>[${String(b.index).padStart(2,'0')}]</td>
+      <td>${b.binary}</td>
+      <td>${b.decimal}</td>
+    </tr>`).join('');
+  document.getElementById(`${prefix}-tbody`).innerHTML = rows;
+  document.getElementById(`${prefix}-output`).classList.add('show');
+}
+
+let audioFile = null;
+function onAudioFile(e) {
+  audioFile = e.target.files[0];
+  document.getElementById('audio-filename').textContent = audioFile ? audioFile.name : '';
+}
+async function convertAudio() {
+  if (!audioFile) return;
+  document.getElementById('audio-error').innerHTML = '';
+  try {
+    const fd = new FormData(); fd.append('file', audioFile);
+    const res = await fetch(`${API}/convert/audio`, {method: 'POST', body: fd});
+    renderMedia(await res.json(), 'audio');
+  } catch(e) {
+    document.getElementById('audio-error').innerHTML = `<div class="error-msg">${e.message}</div>`;
+  }
+}
+
+let videoFile = null;
+function onVideoFile(e) {
+  videoFile = e.target.files[0];
+  document.getElementById('video-filename').textContent = videoFile ? videoFile.name : '';
+}
+async function convertVideo() {
+  if (!videoFile) return;
+  document.getElementById('video-error').innerHTML = '';
+  try {
+    const fd = new FormData(); fd.append('file', videoFile);
+    const res = await fetch(`${API}/convert/video`, {method: 'POST', body: fd});
+    renderMedia(await res.json(), 'video');
+  } catch(e) {
+    document.getElementById('video-error').innerHTML = `<div class="error-msg">${e.message}</div>`;
+  }
+}
+</script>
+</body>
+</html>
